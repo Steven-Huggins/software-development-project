@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Topic Search</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f8f9fa;
+            margin-top: 20px;
+        }
+        .container {
+            padding: 20px;
+            background-color: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            border-radius: 8px;
+        }
+        h1, h2, h3, h4 {
+            color: #333;
+        }
+        .table-responsive {
+            margin-bottom: 40px;
+        }
+        #resultTableTitle {
+            margin-top: 50px; /* More space above the results title */
+            color: #0056b3; /* Different color */
+            border-top: 2px solid #dee2e6; /* Line separation */
+            padding-top: 20px; /* Padding to distance from line */
+        }
+        .table {
+            margin-top: 10px;
+        }
+        th, td {
+            text-align: left;
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        tr:hover {background-color: #f5f5f5;}
+    </style>
+</head>
+<body>
+<div class="container">
+    <form action="{{ url_for('topic.topicsearch') }}" method="post">
+        <input type="text" name="content" id="content" placeholder="Search By Course Name">
+        <input type="submit" value="Search">
+    </form>
+
+    <h1>Course Type List Selecting Search</h1>
+    <div id="coursetypes" class="table-responsive"></div>
+    <h2>Select a Topic</h2>
+    <div id="topics" class="table-responsive"></div>
+    <h3>Select a Subtopic</h3>
+    <div id="subtopics" class="table-responsive"></div>
+    <h4>Questions and Answers</h4>
+    <div id="helptopics" class="table-responsive"></div>
+
+    <h1 id="resultTableTitle">Course Name Search Result Table</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>Course Type</th>
+                <th>Course</th>
+                <th>Course ID</th>
+                <th>Topic</th>
+                <th>Subtopic</th>
+                <th>Topic Question</th>
+                <th>Topic Answer</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for i in quotes %}
+            <tr>
+                <td>{{ i.cousetype }}</td>
+                <td>{{ i.title }}</td>
+                <td>{{ i.topicid }}</td>
+                <td>{{ i.topic }}</td>
+                <td>{{ i.subtopic }}</td>
+                <td>{{ i.topicq }}</td>
+                <td>{{ i.topica }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+$(document).ready(function() {
+    loadCourseTypes();
+
+    $(document).on('click', '.coursetype-btn', function() {
+        loadTopics($(this).data('id'));
+    });
+
+    $(document).on('click', '.topic-btn', function() {
+        loadSubTopics($(this).data('id'));
+    });
+
+    $(document).on('click', '.subtopic-btn', function() {
+        loadHelpTopics($(this).data('id'));
+    });
+});
+
+function loadCourseTypes() {
+    $.getJSON('{{ url_for("topic.get_coursetypes") }}', function(data) {
+        var table = '<table class="table"><thead><tr><th>Course Type</th></tr></thead><tbody>';
+        data.forEach(function(ct) {
+            table += '<tr><td><button class="btn btn-info coursetype-btn" data-id="' + ct.name + '">' + ct.name + '</button></td></tr>';
+        });
+        table += '</tbody></table>';
+        $('#coursetypes').html(table);
+    });
+}
+
+function loadTopics(coursetype) {
+    $.getJSON('{{ url_for("topic.get_topics", coursetype="placeholder") }}'.replace('placeholder', coursetype), function(data) {
+        var table = '<table class="table"><thead><tr><th>Topic</th></tr></thead><tbody>';
+        data.forEach(function(t) {
+            table += '<tr><td><button class="btn btn-secondary topic-btn" data-id="' + t.name + '">' + t.name + '</button></td></tr>';
+        });
+        table += '</tbody></table>';
+        $('#topics').html(table);
+    });
+}
+
+function loadSubTopics(topic) {
+    $.getJSON('{{ url_for("topic.get_subtopics", topic="dummy") }}'.replace('dummy', topic), function(data) {
+        var table = '<table class="table"><thead><tr><th>Subtopic</th></tr></thead><tbody>';
+        data.forEach(function(st) {
+            table += '<tr><td><button class="btn btn-primary subtopic-btn" data-id="' + st.name + '">' + st.name + '</button></td></tr>';
+        });
+        table += '</tbody></table>';
+        $('#subtopics').html(table);
+        $('#helptopics').html(''); // Clear the help topics area
+    });
+}
+
+function loadHelpTopics(subtopic) {
+    $.getJSON('{{ url_for("topic.get_helptopics", subtopic="dummy") }}'.replace('dummy', subtopic), function(data) {
+        var table = '<table class="table"><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody>';
+        data.forEach(function(ht) {
+            table += '<tr><td>' + ht.question + '</td><td>' + ht.answer + '</td></tr>';//gai
+        });
+        table += '</tbody></table>';
+        $('#helptopics').html(table);
+    });
+}
+
+</script>
+</body>
+</html>

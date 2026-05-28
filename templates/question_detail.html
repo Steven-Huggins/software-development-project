@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Question Details</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f8f9fa;
+        }
+        .container {
+            padding: 20px;
+            background-color: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .hidden {
+            display: none;
+        }
+        .show {
+            display: block;
+        }
+        .comments-btn {
+            margin-top: 15px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <form action="{{ url_for('details.question_detail', qCode=question.qCode) }}" method="post">
+    <h1>Question Details</h1>
+    <p><strong>LLM Used:</strong> {{ question.LLM_Name }}</p>
+    <p><strong>Question:</strong> {{ question.qText }}</p>
+    <p><strong>LLM Answer:</strong> {{ question.LLMAnswerImgr }}</p>
+    <p><strong>Human Score:</strong> {{ question.LLM_Score }}</p>
+    <button type="button" class="btn btn-primary comments-btn" onclick="toggleComments();">View Comments</button>
+    <div id="comments" class="hidden">
+        <h3>Comments</h3>
+        <p>{{ question.comments }}</p>
+    </div>
+    </form>
+</div>
+<script>
+    function toggleComments() {
+        var commentsDiv = document.getElementById('comments');
+        if (commentsDiv.style.display === 'none' || commentsDiv.style.display === '') {
+            commentsDiv.style.display = 'block';
+        } else {
+            commentsDiv.style.display = 'none';
+        }
+    }
+</script>
+</body>
+</html>
